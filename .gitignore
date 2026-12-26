@@ -1,0 +1,22 @@
+# Derleme klasorleri (D1: build/ depoya girmez)
+build/
+build-*/
+cmake-build-*/
+out/
+
+# IDE ve editor dosyalari
+.vscode/
+.vs/
+.idea/
+*.user
+*.suo
+*.swp
+*~
+
+# Calisma zamani kayit dosyalari
+*.sav
+kayit.txt
+
+# Isletim sistemi dosyalari
+.DS_Store
+Thumbs.db
