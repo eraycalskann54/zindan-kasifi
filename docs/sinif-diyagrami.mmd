@@ -1,0 +1,178 @@
+classDiagram
+    direction TB
+
+    class Konum {
+        +int x
+        +int y
+        +operator+(Konum) Konum
+        +operator+=(Konum) Konum&
+        +operator==(Konum) bool
+    }
+
+    class Yon {
+        <<enumeration>>
+        Kuzey
+        Guney
+        Dogu
+        Bati
+    }
+
+    class Izgara~T~ {
+        <<template>>
+        -int genislik_
+        -int yukseklik_
+        -unique_ptr~T[]~ hucreler_
+        +icindeMi(Konum) bool
+        +operator[](Konum) T&
+        +begin() T*
+        +end() T*
+    }
+
+    class Kuyruk~T~ {
+        <<template>>
+        -unique_ptr~Dugum~ bas_
+        -Dugum* son_
+        -size_t boyut_
+        +ekle(T) void
+        +cikar() void
+        +on() T&
+        +begin() const_iterator
+        +end() const_iterator
+    }
+
+    class Obek~T~ {
+        <<template - E2>>
+        -vector~T~ veri_
+        +ekle(T) void
+        +cikar() void
+        +tepe() const T&
+        +bosMu() bool
+    }
+
+    class IkiliAramaAgaci~T~ {
+        <<template - E3>>
+        -unique_ptr~Dugum~ kok_
+        -size_t boyut_
+        +ekle(T) void
+        +icSiraListe() vector~T~
+        +begin() const_iterator
+        +end() const_iterator
+    }
+
+    class GecersizSeviye {
+        <<exception - E4>>
+        -int satirNo_
+        -string neden_
+        +satirNo() int
+        +neden() const string&
+    }
+
+    class Canavar {
+        <<abstract>>
+        #string ad_
+        #Konum konum_
+        #int can_
+        #int maksCan_
+        #int guc_
+        #int hiz_
+        #int puanDegeri_
+        +sembol()* char
+        +turEtiketi()* string
+        +hamleSec(Konum, Izgara, mt19937)* Konum
+        +saldirabilirMi(Konum, Izgara) bool
+        +hasarAl(int) void
+        +yasiyorMu() bool
+    }
+
+    class Goblin {
+        +sembol() char
+        +hamleSec(...) Konum
+    }
+
+    class Iskelet {
+        +sembol() char
+        +hamleSec(...) Konum
+    }
+
+    class Ejderha {
+        +sembol() char
+        +hamleSec(...) Konum
+        +saldiriMenzili() int
+        +saldirabilirMi(...) bool
+    }
+
+    class Esya {
+        <<abstract>>
+        #string ad_
+        +aciklama()* string
+        +sembol()* char
+        +tekKullanimlikMi()* bool
+        +kullan(Oyuncu&)* string
+        +serilestir()* string
+    }
+
+    class Iksir {
+        -int iyilestirme_
+        +tekKullanimlikMi() bool
+        +kullan(Oyuncu&) string
+    }
+
+    class Silah {
+        -int bonusGuc_
+        -bool kusanildi_
+        +tekKullanimlikMi() bool
+        +kullan(Oyuncu&) string
+    }
+
+    class Oyuncu {
+        -Konum konum_
+        -int can_
+        -int maksCan_
+        -int guc_
+        -vector~unique_ptr~Esya~~ canta_
+        +hasarAl(int) void
+        +iyiles(int) void
+        +esyaEkle(unique_ptr~Esya~) void
+        +esyaKullan(size_t) string
+    }
+
+    class SkorKaydi {
+        +string seviyeAdi
+        +int puan
+        +int tur
+        +bool kazandi
+        +operator<(SkorKaydi) bool
+    }
+
+    class Oyun {
+        -Izgara~char~ harita_
+        -Oyuncu oyuncu_
+        -vector~unique_ptr~Canavar~~ canavarlar_
+        -vector~YerEsyasi~ yerEsyalari_
+        -Kuyruk~string~ mesajlar_
+        -mt19937 motor_
+        +seviyeYukle(...) void
+        +turOyna(char) bool
+        +enYakinCanavar() const Canavar*
+        +gorusMesafesindekiler(int) vector
+        +kaydet(string) void
+        +yukle(string) void
+    }
+
+    Canavar <|-- Goblin
+    Canavar <|-- Iskelet
+    Canavar <|-- Ejderha
+    Esya <|-- Iksir
+    Esya <|-- Silah
+
+    Oyuncu *-- Esya : unique_ptr
+    Oyun *-- Izgara~char~ : kompozisyon
+    Oyun *-- Oyuncu : kompozisyon
+    Oyun *-- Canavar : unique_ptr
+    Oyun *-- Esya : yerEsyalari unique_ptr
+    Oyun *-- Kuyruk~string~ : son 5 mesaj
+    Oyun ..> Obek~T~ : E2 inisiyatif
+    Oyun ..> GecersizSeviye : firlatir
+    Oyun ..> SkorKaydi : uretir
+    Goblin ..> Kuyruk~T~ : E1 BFS
+    IkiliAramaAgaci~T~ o-- SkorKaydi : E3 skor tablosu
